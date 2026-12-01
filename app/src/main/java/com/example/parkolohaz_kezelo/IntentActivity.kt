@@ -31,22 +31,20 @@ class IntentActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val plate = intent.getStringExtra("plate") ?: ""
-        val arrival = intent.getLongExtra("arrival", 0L)
-        val departure = intent.getLongExtra("departure", 0L)
-        val duration = intent.getLongExtra("duration", 0L)
-        val fee = intent.getLongExtra("fee", 0L)
+        val rendszam = intent.getStringExtra("plate") ?: ""
+        val erkezes = intent.getLongExtra("arrival", 0L)
+        val tavozas = intent.getLongExtra("departure", 0L)
+        val parkolasiIdo = intent.getLongExtra("duration", 0L)
+        val fizetendo = intent.getLongExtra("fee", 0L)
 
         setContent {
-
             ParkolohazkezeloTheme {
-
                 BizonylatScreen(
-                    plate = plate,
-                    arrival = arrival,
-                    departure = departure,
-                    duration = duration,
-                    fee = fee,
+                    rendszam = rendszam,
+                    erkezes = erkezes,
+                    tavozas = tavozas,
+                    parkolasiIdo = parkolasiIdo,
+                    fizetendo = fizetendo,
                     vissza = {
                         finish()
                     }
@@ -58,23 +56,13 @@ class IntentActivity : ComponentActivity() {
 
 @Composable
 fun BizonylatScreen(
-    plate: String,
-    arrival: Long,
-    departure: Long,
-    duration: Long,
-    fee: Long,
+    rendszam: String,
+    erkezes: Long,
+    tavozas: Long,
+    parkolasiIdo: Long,
+    fizetendo: Long,
     vissza: () -> Unit
 ) {
-
-    fun idoFormazasa(ido: Long): String {
-        return SimpleDateFormat(
-            "yyyy.MM.dd. HH:mm:ss",
-            Locale.getDefault()
-        ).format(Date(ido))
-    }
-
-    val orak = duration / 60
-    val percek = duration % 60
 
     Column(
         modifier = Modifier
@@ -89,54 +77,64 @@ fun BizonylatScreen(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth()
         ) {
 
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
+                modifier = Modifier.padding(20.dp)
             ) {
 
                 Text(
-                    text = "Rendszám: $plate",
+                    text = "Rendszám: $rendszam",
                     style = MaterialTheme.typography.titleLarge
                 )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Érkezés: ${idoFormazasa(arrival)}"
+                    text = "Érkezés: ${
+                        SimpleDateFormat(
+                            "yyyy.MM.dd. HH:mm:ss",
+                            Locale.getDefault()
+                        ).format(Date(erkezes))
+                    }"
                 )
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Távozás: ${idoFormazasa(departure)}"
+                    text = "Távozás: ${
+                        SimpleDateFormat(
+                            "yyyy.MM.dd. HH:mm:ss",
+                            Locale.getDefault()
+                        ).format(Date(tavozas))
+                    }"
                 )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Parkolási idő: $orak óra $percek perc"
+                    text = "Parkolási idő: ${parkolasiIdo / 60} óra ${parkolasiIdo % 60} perc"
                 )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Fizetendő: $fee Ft",
+                    text = "Fizetendő: $fizetendo Ft",
                     style = MaterialTheme.typography.titleLarge
                 )
             }
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = vissza,
+            onClick = {
+                vissza()
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Vissza a parkolóhoz")
